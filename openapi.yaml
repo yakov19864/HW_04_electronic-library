@@ -1,0 +1,331 @@
+openapi: 3.0.3
+info:
+  title: Electronic Library API
+  version: 1.0.0
+  description: REST API для электронной библиотеки
+servers:
+  - url: https://api.example.com/api/v1
+
+paths:
+  /books:
+    get:
+      summary: Список книг
+      description: Получение списка книг с пагинацией и фильтрацией
+      parameters:
+        - in: query
+          name: limit
+          schema: {type: integer, default: 10, minimum: 1, maximum: 100}
+        - in: query
+          name: offset
+          schema: {type: integer, default: 0, minimum: 0}
+        - in: query
+          name: genre
+          schema: {type: string}
+        - in: query
+          name: search
+          schema: {type: string}
+      responses:
+        '200':
+          description: Список книг
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBooks'
+    post:
+      summary: Добавить книгу
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreate'
+      responses:
+        '201':
+          description: Книга создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /books/{book_id}:
+    parameters:
+      - in: path
+        name: book_id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Получить книгу
+      responses:
+        '200':
+          description: Книга найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: Книга не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      summary: Обновить книгу
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreate'
+      responses:
+        '200':
+          description: Книга обновлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: Книга не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Удалить книгу
+      responses:
+        '204':
+          description: Книга удалена
+        '404':
+          description: Книга не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{user_id}:
+    parameters:
+      - in: path
+        name: user_id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Получить пользователя
+      responses:
+        '200':
+          description: Пользователь найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Пользователь не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{user_id}/reviews:
+    parameters:
+      - in: path
+        name: user_id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Отзывы пользователя
+      parameters:
+        - in: query
+          name: limit
+          schema: {type: integer, default: 10}
+        - in: query
+          name: offset
+          schema: {type: integer, default: 0}
+      responses:
+        '200':
+          description: Список отзывов пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReviews'
+        '404':
+          description: Пользователь не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reviews:
+    get:
+      summary: Список отзывов
+      parameters:
+        - in: query
+          name: limit
+          schema: {type: integer, default: 10}
+        - in: query
+          name: offset
+          schema: {type: integer, default: 0}
+        - in: query
+          name: book_id
+          schema: {type: integer}
+        - in: query
+          name: user_id
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Список отзывов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReviews'
+    post:
+      summary: Оставить отзыв
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreate'
+      responses:
+        '201':
+          description: Отзыв создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Отзыв уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reviews/{review_id}:
+    parameters:
+      - in: path
+        name: review_id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Получить отзыв
+      responses:
+        '200':
+          description: Отзыв найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '404':
+          description: Отзыв не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Удалить отзыв
+      responses:
+        '204':
+          description: Отзыв удалён
+        '404':
+          description: Отзыв не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Book:
+      type: object
+      required: [id, title, author, year]
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        author: {type: string}
+        isbn: {type: string}
+        year: {type: integer}
+        genre: {type: string}
+        format: {type: string, enum: [epub, pdf, fb2]}
+        pages: {type: integer}
+        rating: {type: number, format: float}
+        description: {type: string}
+
+    BookCreate:
+      type: object
+      required: [title, author, year]
+      properties:
+        title: {type: string}
+        author: {type: string}
+        isbn: {type: string}
+        year: {type: integer}
+        genre: {type: string}
+        format: {type: string, enum: [epub, pdf, fb2]}
+        pages: {type: integer}
+        description: {type: string}
+
+    User:
+      type: object
+      required: [id, name, email]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        email: {type: string, format: email}
+        subscription_type: {type: string, enum: [free, premium]}
+        registration_date: {type: string, format: date}
+
+    Review:
+      type: object
+      required: [id, user_id, book_id, rating]
+      properties:
+        id: {type: integer}
+        user_id: {type: integer}
+        book_id: {type: integer}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: string}
+        created_at: {type: string, format: date-time}
+
+    ReviewCreate:
+      type: object
+      required: [user_id, book_id, rating]
+      properties:
+        user_id: {type: integer}
+        book_id: {type: integer}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: string}
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string}
+        message: {type: string}
+
+    PaginatedBooks:
+      type: object
+      properties:
+        total: {type: integer}
+        limit: {type: integer}
+        offset: {type: integer}
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+
+    PaginatedReviews:
+      type: object
+      properties:
+        total: {type: integer}
+        limit: {type: integer}
+        offset: {type: integer}
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
